@@ -327,7 +327,7 @@ void MazeScene::handle_event(const sf::Event& event, sf::RenderWindow& window) {
             return;
         }
     }
-
+	//PAUSE button and RESTART LEVEL button are always available in the top bar
     if (sf::FloatRect(350.f, 77.f, 112.f, 45.f).contains(mouse)) {
         if (!won && !lost) {
             paused = !paused;
@@ -346,6 +346,11 @@ void MazeScene::handle_event(const sf::Event& event, sf::RenderWindow& window) {
         start_level(level + 1);
         return;
     }
+    if (lost && sf::FloatRect(185.f, 476.f, 280.f, 52.f).contains(mouse)) {
+        play_sound(button_sound);
+        start_level(level);
+        return;
+	}
     if (paused || won || lost) return;
 
     int change = grid.click_edge(mouse, portal.cell(), active_walls, max_walls);
@@ -511,5 +516,6 @@ void MazeScene::render(sf::RenderWindow& window) {
     if (lost || (won && level == Parameters::total_levels)) {
         draw_text(window, "Press R to retry this level", 325.f, 403.f, 21,
             sf::Color(204, 215, 235), true);
+        draw_button(window, sf::FloatRect(205.f, 476.f, 240.f, 52.f), "RESTART LEVEL");
     }
 }
