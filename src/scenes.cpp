@@ -436,6 +436,14 @@ void MazeScene::render(sf::RenderWindow& window) {
             325.f, 275.f, 18, sf::Color(196, 210, 228), true);
         draw_text(window, "The ghost moves automatically in Hard Mode",
 			325.f, 305.f, 18, sf::Color(196, 210, 228), true);
+        draw_text(window, "You win when the ghost has no path to the door",
+			325.f, 335.f, 18, sf::Color(196, 210, 228), true);
+		draw_text(window, "You lose when the ghost reaches the door",
+			325.f, 365.f, 18, sf::Color(196, 210, 228), true);
+        draw_text(window, "You cannot put walls on the cell the door is in",
+			325.f, 395.f, 18, sf::Color(164, 176, 198), true);
+		//draw_text(window, "In multiplayer mode, one player will play the ghost and the other will place walls",
+			//325.f, 425.f, 18, sf::Color(164, 176, 198), true);
         draw_button(window, sf::FloatRect(205.f, 476.f, 240.f, 52.f), "BACK TO MAIN MENU");
         draw_text(window, "Press Esc to exit game | Space to return to main menu",
             325.f, 580.f, 15, sf::Color(164, 176, 198), true);
