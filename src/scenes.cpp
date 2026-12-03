@@ -244,8 +244,14 @@ void MazeScene::handle_event(const sf::Event& event, sf::RenderWindow& window) {
                 in_main_menu = false;
                 start_level(1);
             }
-            // QUIT button
+            //rules button
             else if (sf::FloatRect(205.f, 409.f, 240.f, 52.f).contains(mouse)) {
+                play_sound(button_sound);
+                in_rules = true;
+                in_main_menu = false;
+            }
+            // QUIT button
+            else if (sf::FloatRect(205.f, 476.f, 240.f, 52.f).contains(mouse)) {
                 play_sound(button_sound);
                 window.close();
             }
@@ -253,6 +259,28 @@ void MazeScene::handle_event(const sf::Event& event, sf::RenderWindow& window) {
 
         return;
     }
+
+    if(in_rules) {
+        if (event.type == sf::Event::KeyPressed &&
+            (event.key.code == sf::Keyboard::Enter || event.key.code == sf::Keyboard::Space)) {
+            play_sound(button_sound);
+            in_rules = false;
+            in_main_menu = true;
+            return;
+        }
+        if (event.type == sf::Event::MouseButtonPressed &&
+            event.mouseButton.button == sf::Mouse::Left) {
+            sf::Vector2f mouse = window.mapPixelToCoords(
+                sf::Vector2i(event.mouseButton.x, event.mouseButton.y));
+            // BACK TO MAIN MENU button
+            if (sf::FloatRect(205.f, 476.f, 240.f, 52.f).contains(mouse)) {
+                play_sound(button_sound);
+                in_rules = false;
+                in_main_menu = true;
+            }
+        }
+        return;
+	}
 
     if (event.type == sf::Event::KeyPressed) {
         if (event.key.code == sf::Keyboard::M) {
@@ -383,10 +411,30 @@ void MazeScene::render(sf::RenderWindow& window) {
             325.f, 215.f, 18, sf::Color(196, 210, 228), true);
         draw_button(window, sf::FloatRect(205.f, 275.f, 240.f, 52.f), "PLAY EASY MODE");
         draw_button(window, sf::FloatRect(205.f, 342.f, 240.f, 52.f), "PLAY HARD MODE");
-        draw_button(window, sf::FloatRect(205.f, 409.f, 240.f, 52.f), "QUIT");
-        draw_text(window, "Press Enter to start   |   Esc to exit",
+        draw_button(window, sf::FloatRect(205.f, 409.f, 240.f, 52.f), "RULES");
+		draw_button(window, sf::FloatRect(205.f, 476.f, 240.f, 52.f), "QUIT");
+        draw_text(window, "Press Enter to start   |   Esc to exit game",
             325.f, 580.f, 15, sf::Color(164, 176, 198), true);
         return;
+    }
+    else if (in_rules) {
+                sf::RectangleShape bg(sf::Vector2f(650.f, 650.f));
+        bg.setFillColor(sf::Color(14, 18, 31));
+        window.draw(bg);
+        draw_text(window, "RULES", 325.f, 145.f, 48,
+            sf::Color(241, 242, 250), true);
+        draw_text(window, "Click on the grid edges to place new walls",
+            325.f, 215.f, 18, sf::Color(196, 210, 228), true);
+        draw_text(window, "Click on the blue walls to remove them",
+            325.f, 245.f, 18, sf::Color(196, 210, 228), true);
+        draw_text(window, "The ghost moves when you place a wall",
+            325.f, 275.f, 18, sf::Color(196, 210, 228), true);
+        draw_text(window, "The ghost moves automatically in Hard Mode",
+			325.f, 305.f, 18, sf::Color(196, 210, 228), true);
+        draw_button(window, sf::FloatRect(205.f, 476.f, 240.f, 52.f), "BACK TO MAIN MENU");
+        draw_text(window, "Press Esc to exit game | Space to return to main menu",
+            325.f, 580.f, 15, sf::Color(164, 176, 198), true);
+		return;
     }
 	//draw the game scene
     draw_text(window, "GHOST TRAP", 325.f, 17.f, 38,

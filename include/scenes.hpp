@@ -70,9 +70,11 @@ private:
     bool lost = false;
     bool in_main_menu = true; // Starts true so the game opens on the Main Menu
 	bool hard_mode = true; // Starts true because it is the current default mode as of writing
+	bool in_rules = false; // Starts false because the rules is not shown by default
 
     void draw_main_menu(sf::RenderWindow& window);
     void draw_pause_menu(sf::RenderWindow& window);
+	void draw_rules(sf::RenderWindow& window);
 
 
 // Reset gameplay values and configure the ghost, portal and obstacles for this level.

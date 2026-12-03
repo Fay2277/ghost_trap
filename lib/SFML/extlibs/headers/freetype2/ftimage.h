@@ -236,7 +236,7 @@ FT_BEGIN_HEADER
   /*                    multiple of 4), use @FT_Bitmap_Convert.            */
   /*                    Alternatively, you might use callback functions to */
   /*                    directly render to the application's surface; see  */
-  /*                    the file `example2.cpp' in the tutorial for a      */
+  /*                    the file `example2.cpp' in the rules for a      */
   /*                    demonstration.                                     */
   /*                                                                       */
   /*    buffer       :: A typeless pointer to the bitmap buffer.  This     */

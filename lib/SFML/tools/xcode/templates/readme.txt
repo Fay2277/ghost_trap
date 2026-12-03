@@ -40,7 +40,7 @@ Before installing the template, make sure you have installed:
 
  - Xcode 4 or greater, up to date;
  - the Command Line Tools;
- - SFML 2, either as frameworks or dylibs, as described in the official tutorials.
+ - SFML 2, either as frameworks or dylibs, as described in the official ruless.
 
 
 You should also be familiar with Xcode. If needed checkout this document:

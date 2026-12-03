@@ -23,13 +23,13 @@ You can get the latest official release on [SFML's website](https://www.sfml-dev
 
 ## Install
 
-Follow the instructions of the [tutorials](https://www.sfml-dev.org/tutorials/), there is one for each platform/compiler that SFML supports.
+Follow the instructions of the [ruless](https://www.sfml-dev.org/ruless/), there is one for each platform/compiler that SFML supports.
 
 ## Learn
 
 There are several places to learn SFML:
 
-  * The [official tutorials](https://www.sfml-dev.org/tutorials/)
+  * The [official ruless](https://www.sfml-dev.org/ruless/)
   * The [online API documentation](https://www.sfml-dev.org/documentation/)
   * The [community wiki](https://github.com/SFML/SFML/wiki/)
   * The [community forum](https://en.sfml-dev.org/forums/) ([French](https://fr.sfml-dev.org/forums/))
