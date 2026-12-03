@@ -1,0 +1,1 @@
+Copy your existing SFML 2 source folder here so the path is lib/SFML/CMakeLists.txt.
