@@ -203,9 +203,33 @@ void MazeScene::move_ghost() {
 }
 
 
+// Move the ghost manually for the second player in multiplayer mode.
+void MazeScene::move_ghost_player(sf::Keyboard::Key key) {
+    if (!multiplayer_mode || paused || won || lost || in_main_menu) return;
+
+    Cell current = ghost.cell();
+    Cell next = current;
+    if (key == sf::Keyboard::Up) --next.y;
+    else if (key == sf::Keyboard::Down) ++next.y;
+    else if (key == sf::Keyboard::Left) --next.x;
+    else if (key == sf::Keyboard::Right) ++next.x;
+    else return;
+
+    if (!grid.inside(next) || grid.blocked(current, next)) return;
+
+    ghost.set_cell(next, grid);
+    play_sound(move_sound);
+
+    if (next.x == portal.cell().x && next.y == portal.cell().y) {
+        lost = true;
+        play_sound(lose_sound);
+    }
+}
+
+
 // Advance the game according to the time since the previous frame.
 void MazeScene::update(float dt) {
-    if (!hard_mode || in_main_menu || paused || won || lost) return;
+    if (!hard_mode || multiplayer_mode || in_main_menu || paused || won || lost) return;
     timer += std::min(dt, 0.1f);
     if (timer >= ghost_interval) {
         timer = 0.0f;
@@ -234,6 +258,7 @@ void MazeScene::handle_event(const sf::Event& event, sf::RenderWindow& window) {
             if (sf::FloatRect(205.f, 275.f, 240.f, 52.f).contains(mouse)) {
                 play_sound(button_sound);
                 hard_mode = false;
+                multiplayer_mode = false;
                 in_main_menu = false;
                 start_level(1);
             }
@@ -241,17 +266,26 @@ void MazeScene::handle_event(const sf::Event& event, sf::RenderWindow& window) {
             else if (sf::FloatRect(205.f, 342.f, 240.f, 52.f).contains(mouse)) {
                 play_sound(button_sound);
                 hard_mode = true;
+                multiplayer_mode = false;
                 in_main_menu = false;
                 start_level(1);
             }
-            //rules button
+            // PLAY MULTIPLAYER button
             else if (sf::FloatRect(205.f, 409.f, 240.f, 52.f).contains(mouse)) {
+                play_sound(button_sound);
+                multiplayer_mode = true;
+                hard_mode = true;
+                in_main_menu = false;
+                start_level(1);
+            }
+            // RULES button 
+            else if (sf::FloatRect(205.f, 476.f, 240.f, 52.f).contains(mouse)) {
                 play_sound(button_sound);
                 in_rules = true;
                 in_main_menu = false;
             }
             // QUIT button
-            else if (sf::FloatRect(205.f, 476.f, 240.f, 52.f).contains(mouse)) {
+            else if (sf::FloatRect(205.f, 543.f, 240.f, 52.f).contains(mouse)) {
                 play_sound(button_sound);
                 window.close();
             }
@@ -260,7 +294,7 @@ void MazeScene::handle_event(const sf::Event& event, sf::RenderWindow& window) {
         return;
     }
 
-    if(in_rules) {
+    if (in_rules) {
         if (event.type == sf::Event::KeyPressed &&
             (event.key.code == sf::Keyboard::Enter || event.key.code == sf::Keyboard::Space)) {
             play_sound(button_sound);
@@ -272,17 +306,21 @@ void MazeScene::handle_event(const sf::Event& event, sf::RenderWindow& window) {
             event.mouseButton.button == sf::Mouse::Left) {
             sf::Vector2f mouse = window.mapPixelToCoords(
                 sf::Vector2i(event.mouseButton.x, event.mouseButton.y));
+
             // BACK TO MAIN MENU button
-            if (sf::FloatRect(205.f, 476.f, 240.f, 52.f).contains(mouse)) {
+            if (sf::FloatRect(205.f, 543.f, 240.f, 52.f).contains(mouse)) {
                 play_sound(button_sound);
                 in_rules = false;
                 in_main_menu = true;
             }
         }
         return;
-	}
+    }
 
     if (event.type == sf::Event::KeyPressed) {
+        if (multiplayer_mode) {
+            move_ghost_player(event.key.code);
+        }
         if (event.key.code == sf::Keyboard::M) {
             sound_enabled = !sound_enabled;
         }
@@ -299,11 +337,13 @@ void MazeScene::handle_event(const sf::Event& event, sf::RenderWindow& window) {
             start_level(level + 1);
         }
     }
+
     if (event.type != sf::Event::MouseButtonPressed ||
         event.mouseButton.button != sf::Mouse::Left) return;
 
     sf::Vector2f mouse = window.mapPixelToCoords(
         sf::Vector2i(event.mouseButton.x, event.mouseButton.y));
+
 
     // Handle Pause Menu overlay buttons when paused
     if (paused && !won && !lost) {
@@ -368,7 +408,7 @@ void MazeScene::handle_event(const sf::Event& event, sf::RenderWindow& window) {
     check_trap();
     // Every wall placement advances the ghost by one step.
     // Removing a wall does not give the ghost a free step.
-    if (change == 1 && !won) {
+    if (change == 1 && !won && !multiplayer_mode) {
         move_ghost();
         timer = 0.0f;
     }
@@ -416,37 +456,52 @@ void MazeScene::render(sf::RenderWindow& window) {
             325.f, 215.f, 18, sf::Color(196, 210, 228), true);
         draw_button(window, sf::FloatRect(205.f, 275.f, 240.f, 52.f), "PLAY EASY MODE");
         draw_button(window, sf::FloatRect(205.f, 342.f, 240.f, 52.f), "PLAY HARD MODE");
-        draw_button(window, sf::FloatRect(205.f, 409.f, 240.f, 52.f), "RULES");
-		draw_button(window, sf::FloatRect(205.f, 476.f, 240.f, 52.f), "QUIT");
-        draw_text(window, "Press Enter to start   |   Esc to exit game",
-            325.f, 580.f, 15, sf::Color(164, 176, 198), true);
+        draw_button(window, sf::FloatRect(205.f, 409.f, 240.f, 52.f), "MULTIPLAYER");
+        draw_button(window, sf::FloatRect(205.f, 476.f, 240.f, 52.f), "RULES");
+        draw_button(window, sf::FloatRect(205.f, 543.f, 240.f, 52.f), "QUIT");
+            
         return;
     }
     else if (in_rules) {
-                sf::RectangleShape bg(sf::Vector2f(650.f, 650.f));
+        sf::RectangleShape bg(sf::Vector2f(650.f, 650.f));
         bg.setFillColor(sf::Color(14, 18, 31));
         window.draw(bg);
-        draw_text(window, "RULES", 325.f, 145.f, 48,
+
+        draw_text(window, "HOW TO PLAY", 325.f, 90.f, 38,
             sf::Color(241, 242, 250), true);
-        draw_text(window, "Click on the grid edges to place new walls",
-            325.f, 215.f, 18, sf::Color(196, 210, 228), true);
-        draw_text(window, "Click on the blue walls to remove them",
-            325.f, 245.f, 18, sf::Color(196, 210, 228), true);
-        draw_text(window, "The ghost moves when you place a wall",
-            325.f, 275.f, 18, sf::Color(196, 210, 228), true);
-        draw_text(window, "The ghost moves automatically in Hard Mode",
-			325.f, 305.f, 18, sf::Color(196, 210, 228), true);
-        draw_text(window, "You win when the ghost has no path to the door",
-			325.f, 335.f, 18, sf::Color(196, 210, 228), true);
-		draw_text(window, "You lose when the ghost reaches the door",
-			325.f, 365.f, 18, sf::Color(196, 210, 228), true);
-        draw_text(window, "You cannot put walls on the cell the door is in",
-			325.f, 395.f, 18, sf::Color(164, 176, 198), true);
-		//draw_text(window, "In multiplayer mode, one player will play the ghost and the other will place walls",
-			//325.f, 425.f, 18, sf::Color(164, 176, 198), true);
-        draw_button(window, sf::FloatRect(205.f, 476.f, 240.f, 52.f), "BACK TO MAIN MENU");
-        draw_text(window, "Press Esc to exit game | Space to return to main menu",
-            325.f, 580.f, 15, sf::Color(164, 176, 198), true);
+
+        draw_text(window, "OBJECTIVE", 325.f, 165.f, 22,
+            sf::Color(119, 241, 177), true);
+
+        draw_text(window, "Place walls to block the ghost from reaching the portal.",
+            325.f, 200.f, 16, sf::Color(216, 223, 240), true);
+
+        draw_text(window, "CONTROLS", 325.f, 260.f, 22,
+            sf::Color(119, 241, 177), true);
+
+        draw_text(window, "Left-click an open edge to place a wall.",
+            325.f, 295.f, 17, sf::Color(216, 223, 240), true);
+
+        draw_text(window, "Left-click one of your blue walls to remove it.",
+            325.f, 325.f, 17, sf::Color(216, 223, 240), true);
+
+        draw_text(window, "P: Pause or resume     R: Restart level",
+            325.f, 365.f, 17, sf::Color(216, 223, 240), true);
+
+        draw_text(window, "M: Toggle sound     Esc: Exit tutorial",
+            325.f, 395.f, 17, sf::Color(216, 223, 240), true);
+
+        draw_text(window, "MULTIPLAYER", 325.f, 445.f, 22,
+            sf::Color(119, 241, 177), true);
+
+        draw_text(window, "Player 1 places and removes walls.",
+            325.f, 475.f, 16, sf::Color(216, 223, 240), true);
+
+        draw_text(window, "Player 2 moves the ghost with the arrow keys.",
+            325.f, 500.f, 16, sf::Color(216, 223, 240), true);
+
+        draw_button(window, sf::FloatRect(205.f, 543.f, 240.f, 52.f), "BACK TO MAIN MENU");
+        
 		return;
     }
 	//draw the game scene
@@ -466,15 +521,19 @@ void MazeScene::render(sf::RenderWindow& window) {
         17, sf::Color(216, 223, 240), true);
     draw_text(window, "Click a blue wall to remove it", 325.f, 580.f,
         17, sf::Color(216, 223, 240), true);
-    draw_text(window, "P: Pause   R: Restart   M: Sound   Esc: Exit", 325.f, 609.f,
+    draw_text(window, multiplayer_mode ?
+        "Arrows: Move Ghost   P: Pause   R: Restart   M: Sound" :
+        "P: Pause   R: Restart   M: Sound   Esc: Exit", 325.f, 609.f,
         15, sf::Color(164, 176, 198), true);
+
     if (!paused && !won && !lost) {
-        if (hard_mode) {
+        if (multiplayer_mode) {
+            draw_text(window, "Player 2: Use arrow keys to move the ghost",
+                325.f, 529.f, 16, sf::Color(196, 210, 228), true);
+        }
+        else if (hard_mode) {
             float remaining = std::max(0.f, ghost_interval - timer);
             int tenths = (int)(remaining * 10.f);
-            draw_text(window, "Next ghost move: " +
-                std::to_string(tenths / 10) + "." + std::to_string(tenths % 10) + "s",
-                325.f, 529.f, 16, sf::Color(196, 210, 228), true);
         }
         else {
             draw_text(window, "Turn-based: Ghost moves when you place a wall",
@@ -492,6 +551,7 @@ void MazeScene::render(sf::RenderWindow& window) {
         draw_text(window, "PAUSED", 325.f, 175.f, 43, sf::Color::White, true);
         draw_text(window, "Press P to continue", 325.f, 232.f, 19,
             sf::Color(208, 216, 230), true);
+        draw_button(window, sf::FloatRect(205.f, 275.f, 240.f, 48.f), "RESUME");
         draw_button(window, sf::FloatRect(205.f, 275.f, 240.f, 48.f), "RESUME");
         draw_button(window, sf::FloatRect(205.f, 338.f, 240.f, 48.f), "RESTART LEVEL");
         draw_button(window, sf::FloatRect(205.f, 401.f, 240.f, 48.f), "MAIN MENU");

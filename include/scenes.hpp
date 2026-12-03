@@ -20,7 +20,7 @@ public:
     void load() override;
 
 // Advance the game according to the time since the previous frame.
-    void update(float dt) override;
+    void update(float dt) override; // Declaration only
 
 // Draw the object or scene onto the SFML window.
     void render(sf::RenderWindow& window) override;
@@ -65,12 +65,15 @@ private:
     int active_walls = 0;
     float ghost_interval = 1.5f;
     float timer = 0.0f;
+
     bool paused = false;
     bool won = false;
     bool lost = false;
+    
     bool in_main_menu = true; // Starts true so the game opens on the Main Menu
 	bool hard_mode = true; // Starts true because it is the current default mode as of writing
 	bool in_rules = false; // Starts false because the rules is not shown by default
+	bool multiplayer_mode = false; // Starts false because the game is single-player by default
 
     void draw_main_menu(sf::RenderWindow& window);
     void draw_pause_menu(sf::RenderWindow& window);
@@ -82,6 +85,9 @@ private:
 
 // Ask the pathfinder for a route and move the ghost one cell along it.
     void move_ghost();
+
+// Move the ghost manually for the second player in multiplayer mode.
+    void move_ghost_player(sf::Keyboard::Key key);
 
 // Check whether the ghost still has a path to the portal. No path means the player wins.
     void check_trap();
